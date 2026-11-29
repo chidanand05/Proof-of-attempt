@@ -1,0 +1,38 @@
+[
+  {
+    "id": "UPSC",
+    "name": "Union Public Service Commission",
+    "short": "UPSC",
+    "url": "https://upsc.gov.in/",
+    "description": "Civil services and other central government examinations.",
+    "homepage_probe_url": "https://upsc.gov.in/",
+    "official_contact": "https://upsc.gov.in/contact-us"
+  },
+  {
+    "id": "CBSE",
+    "name": "Central Board of Secondary Education",
+    "short": "CBSE",
+    "url": "https://cbse.gov.in/",
+    "description": "Board examinations and academic services.",
+    "homepage_probe_url": "https://cbse.gov.in/",
+    "official_contact": "https://cbse.gov.in/cbsenew/contacts.html"
+  },
+  {
+    "id": "NTA",
+    "name": "National Testing Agency",
+    "short": "NTA",
+    "url": "https://nta.ac.in/",
+    "description": "NEET, JEE and other national entrance examinations.",
+    "homepage_probe_url": "https://nta.ac.in/",
+    "official_contact": "https://nta.ac.in/Contact"
+  },
+  {
+    "id": "NSP",
+    "name": "National Scholarship Portal",
+    "short": "NSP",
+    "url": "https://scholarships.gov.in/",
+    "description": "Central and state government scholarship applications.",
+    "homepage_probe_url": "https://scholarships.gov.in/",
+    "official_contact": "https://scholarships.gov.in/fresh/contactUs"
+  }
+]

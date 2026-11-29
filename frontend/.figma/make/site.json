@@ -1,0 +1,10 @@
+{
+  "description": "Helps citizens document public portal failures and preserve tamper-evident receipts for payment, registration, and application issues.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

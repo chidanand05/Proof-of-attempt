@@ -1,0 +1,460 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Proof of Attempt — Privacy-first, tamper-evident government portal
+  incident documentation platform.
+  Primary region: ap-south-1 (Mumbai)
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [arm64]
+    Timeout: 30
+    MemorySize: 256
+    Environment:
+      Variables:
+        PROBES_TABLE:    !Ref ProbesTable
+        LEDGER_TABLE:    !Ref LedgerTable
+        META_TABLE:      !Ref MetaTable
+        ANCHOR_BUCKET:   !Ref AnchorBucket
+        FRONTEND_ORIGIN: !Ref FrontendOrigin
+        INGEST_SECRET:   !Ref IngestSecret
+        DEMO_SECRET:     !Ref DemoSecret
+    Layers:
+      - !Ref CommonLayer
+
+Parameters:
+  FrontendOrigin:
+    Type: String
+    Default: "*"
+    Description: "CloudFront distribution URL (set after first deploy, e.g. https://dXXX.cloudfront.net)"
+
+  IngestSecret:
+    Type: String
+    NoEcho: true
+    Default: "change-this-ingest-secret-before-deploy"
+    Description: "Secret for internal monitoring ingestion endpoint"
+
+  DemoSecret:
+    Type: String
+    NoEcho: true
+    Default: "change-this-demo-secret-before-deploy"
+    Description: "Secret for demonstration toggle endpoint"
+
+  Environment:
+    Type: String
+    Default: "prod"
+    AllowedValues: ["prod", "dev", "test"]
+
+Resources:
+
+  # ===========================================================================
+  # Lambda Layer — shared code (common.py + portals.json)
+  # ===========================================================================
+  CommonLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: poa-common
+      Description: Shared utilities for Proof of Attempt Lambda functions
+      ContentUri: src/
+      CompatibleRuntimes: [python3.12]
+      CompatibleArchitectures: [arm64]
+    Metadata:
+      BuildMethod: python3.12
+      BuildArchitecture: arm64
+
+  # ===========================================================================
+  # DynamoDB Tables
+  # ===========================================================================
+  ProbesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: poa-probes
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+
+  LedgerTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: poa-ledger
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+        - AttributeName: rid
+          AttributeType: S
+        - AttributeName: seq_gsi_pk
+          AttributeType: S
+        - AttributeName: seq_gsi_sk
+          AttributeType: N
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: ByRid
+          KeySchema:
+            - AttributeName: rid
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+        - IndexName: BySequence
+          KeySchema:
+            - AttributeName: seq_gsi_pk
+              KeyType: HASH
+            - AttributeName: seq_gsi_sk
+              KeyType: RANGE
+          Projection:
+            ProjectionType: KEYS_ONLY
+
+  MetaTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: poa-meta
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+
+  # ===========================================================================
+  # S3 Buckets
+  # ===========================================================================
+  AnchorBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "poa-anchors-${AWS::AccountId}-${AWS::Region}"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: archive-old-anchors
+            Status: Enabled
+            Transitions:
+              - TransitionInDays: 90
+                StorageClass: STANDARD_IA
+
+  FrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "poa-frontend-${AWS::AccountId}-${AWS::Region}"
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: index.html
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+
+  FrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FrontendBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: "*"
+            Action: s3:GetObject
+            Resource: !Sub "${FrontendBucket.Arn}/*"
+
+  # ===========================================================================
+  # API Gateway
+  # ===========================================================================
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: prod
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref FrontendOrigin
+          - "http://localhost:3000"
+          - "http://localhost:8080"
+        AllowHeaders:
+          - Content-Type
+          - X-Demo-Key
+          - X-Ingest-Secret
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        MaxAge: 86400
+
+  # ===========================================================================
+  # Lambda Functions
+  # ===========================================================================
+
+  # --- Portal Probe (EventBridge scheduled) ---
+  ProbeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: poa-probe
+      CodeUri: src/
+      Handler: probe.handler
+      Description: "Probe public HTTPS homepages of configured government portals"
+      Timeout: 60
+      MemorySize: 256
+      Events:
+        Schedule:
+          Type: Schedule
+          Properties:
+            Schedule: rate(5 minutes)
+            Name: poa-probe-schedule
+            Description: "Portal availability check every 5 minutes"
+            Enabled: true
+      Policies:
+        - DynamoDBWritePolicy:
+            TableName: !Ref ProbesTable
+
+  # --- Monitoring Ingestion (internal) ---
+  IngestFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: poa-ingest
+      CodeUri: src/
+      Handler: ingest.handler
+      Description: "Internal endpoint to ingest monitoring observations from external vantages"
+      Events:
+        ApiEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /ingest
+            Method: POST
+      Policies:
+        - DynamoDBWritePolicy:
+            TableName: !Ref ProbesTable
+
+  # --- Portal Status ---
+  StatusFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: poa-status
+      CodeUri: src/
+      Handler: status.handler
+      Description: "Return portal monitoring status and history"
+      Timeout: 10
+      MemorySize: 128
+      Events:
+        AllPortals:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /status
+            Method: GET
+        SinglePortal:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /status/{id}
+            Method: GET
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref ProbesTable
+
+  # --- Incident Report Submission ---
+  ReportFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: poa-report
+      CodeUri: src/
+      Handler: report.handler
+      Description: "Accept incident report, generate tamper-evident receipt"
+      Timeout: 15
+      Events:
+        ApiEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /report
+            Method: POST
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref ProbesTable
+        - DynamoDBWritePolicy:
+            TableName: !Ref LedgerTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref MetaTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:TransactWriteItems
+              Resource:
+                - !GetAtt LedgerTable.Arn
+                - !GetAtt MetaTable.Arn
+
+  # --- Receipt Retrieval ---
+  ReceiptFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: poa-receipt
+      CodeUri: src/
+      Handler: receipt.handler
+      Description: "Retrieve receipt by ID"
+      Timeout: 10
+      MemorySize: 128
+      Events:
+        ApiEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /receipt/{rid}
+            Method: GET
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref LedgerTable
+        - S3ReadPolicy:
+            BucketName: !Ref AnchorBucket
+
+  # --- Receipt Verification ---
+  VerifyFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: poa-verify
+      CodeUri: src/
+      Handler: verify.handler
+      Description: "Verify receipt hash chain integrity"
+      Timeout: 15
+      Events:
+        ApiEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /verify/{rid}
+            Method: GET
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref LedgerTable
+        - S3ReadPolicy:
+            BucketName: !Ref AnchorBucket
+
+  # --- Daily Merkle Anchor ---
+  AnchorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: poa-anchor
+      CodeUri: src/
+      Handler: anchor.handler
+      Description: "Generate daily Merkle root and store in S3"
+      Timeout: 120
+      MemorySize: 512
+      Events:
+        Schedule:
+          Type: Schedule
+          Properties:
+            Schedule: cron(30 19 * * ? *)  # 01:00 IST = 19:30 UTC
+            Name: poa-anchor-schedule
+            Description: "Daily Merkle root generation at 01:00 IST"
+            Enabled: true
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref LedgerTable
+        - DynamoDBWritePolicy:
+            TableName: !Ref MetaTable
+        - S3WritePolicy:
+            BucketName: !Ref AnchorBucket
+
+  # --- Demo Controls ---
+  MockFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: poa-mock
+      CodeUri: src/
+      Handler: mock.handler
+      Description: "Demonstration portal state control (key-protected)"
+      Timeout: 10
+      MemorySize: 128
+      Events:
+        GetState:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /mock/portal
+            Method: GET
+        Toggle:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /mock/toggle
+            Method: POST
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref MetaTable
+        - DynamoDBWritePolicy:
+            TableName: !Ref ProbesTable
+
+  # ===========================================================================
+  # CloudWatch Budget Alert
+  # ===========================================================================
+  BudgetAlert:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: poa-monthly-budget
+        BudgetLimit:
+          Amount: 5
+          Unit: USD
+        TimeUnit: MONTHLY
+        BudgetType: COST
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: chidanandchidu615@gmail.com
+# ===========================================================================
+# Outputs
+# ===========================================================================
+Outputs:
+  ApiEndpoint:
+    Description: "API Gateway HTTP API endpoint"
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
+    Export:
+      Name: PoaApiEndpoint
+
+  FrontendWebsiteUrl:
+    Description: "S3 static website URL (HTTP)"
+    Value: !GetAtt FrontendBucket.WebsiteURL
+    Export:
+      Name: PoaFrontendUrl
+
+  FrontendBucketName:
+    Description: "S3 bucket for frontend assets"
+    Value: !Ref FrontendBucket
+    Export:
+      Name: PoaFrontendBucket
+
+  AnchorBucketName:
+    Description: "S3 bucket for Merkle anchors"
+    Value: !Ref AnchorBucket
+    Export:
+      Name: PoaAnchorBucket

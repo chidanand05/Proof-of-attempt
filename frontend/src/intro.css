@@ -1,0 +1,66 @@
+/* Intro-only treatments. No selectors reach the existing website. */
+.intro-fallback {
+  position: absolute; left: 50%; top: 50%; width: min(76vw, 520px); aspect-ratio: 1;
+  transform: translate(-50%, -50%) perspective(1100px) rotateY(-22deg) rotateX(3deg); perspective: 1000px; transform-style: preserve-3d;
+  background: radial-gradient(circle, #080808 55%, #74746c 56%, #282a28 58%, #a4a18f 59%, #363833 61%, #77766a 65%, #282a28 67%);
+  border: 10px solid #34342f; box-shadow: 0 0 0 2px #706b5a, inset 0 0 0 2px #aaa89e, 12px 32px 90px #000c;
+  animation: intro-vault-approach 5.5s ease-in-out both;
+}
+.intro-fallback::before {
+  content: ''; position: absolute; inset: -55% -80%; z-index: -1; transform: translateZ(-65px);
+  background: radial-gradient(ellipse at 40% 25%, #77736730, transparent 65%), repeating-linear-gradient(0deg, transparent 0 108px, #08080880 109px 111px), repeating-linear-gradient(90deg, #393832 0 150px, #191a17 151px 153px, #35362f 154px 307px);
+  box-shadow: inset 0 0 150px 70px #080808;
+}
+.intro-fallback::after {
+  content: ''; position: absolute; left: -1%; top: 22%; width: 7%; height: 57%; border-radius: 9px;
+  background: linear-gradient(90deg, #292b29, #a8a89d 30%, #635d4c 65%, #262623);
+  box-shadow: -8px 4px 0 #22231f, 6px 5px 12px #000a;
+}
+.intro-fallback-interior { position: absolute; inset: 6%; border-radius: 50%; background: #080808; box-shadow: inset 0 0 0 8px #776449; animation: interior-light 2s 3s both; }
+.intro-fallback-door {
+  position: absolute; inset: 6%; border-radius: 50%; transform-origin: left center; transform-style: preserve-3d;
+  border: 12px solid #8b8b80;
+  background: repeating-linear-gradient(0deg, #ffffff04 0px, #ffffff04 1px, #0000000a 2px, transparent 3px), conic-gradient(from 25deg, #92968d, #414640 15%, #7d8178 31%, #a1a397 43%, #52564f 60%, #363b35 75%, #92968d);
+  box-shadow: inset 0 0 0 4px #2a2b26, inset 0 0 0 6px #b4afa0, inset 0 0 0 14px #64685f, inset 0 0 0 15px #574a35, inset -20px -8px 55px #0008, 7px 0 0 #4d5149, 14px 0 0 #262b25, 23px 3px 0 #3b3f37, 27px 5px 30px #000b;
+  animation: fallback-open 1.9s 3s cubic-bezier(.45,0,.2,1) both;
+}
+.intro-fallback-wheel { position: absolute; inset: 31%; border-radius: 50%; display: grid; place-items: center; filter: drop-shadow(4px 8px 3px #080808aa); animation: fallback-lock 1.25s 1.45s both; }
+.intro-fallback-wheel svg { width: 100%; height: 100%; }
+.intro-bolt-track { position: absolute; left: 0; top: 49%; width: 100%; height: 9px; }
+.intro-bolt-track i { position: absolute; left: -7%; width: 16%; height: 100%; background: linear-gradient(#b6aa95, #776449 50%, #26221c); animation: fallback-bolt .3s ease-in-out both; }
+.intro-vault-plate { position: absolute; left: 30%; top: 17%; width: 40%; padding: 3px; text-align: center; font-family: Georgia, serif; font-size: 8px; letter-spacing: .15em; border: 1px solid #776449; color: #c7bba5; background: #30281d; }
+@keyframes fallback-open { to { transform: rotateY(-112deg); } }
+@keyframes fallback-lock { to { transform: rotate(-210deg); } }
+@keyframes fallback-bolt { to { transform: translateX(65%); } }
+@keyframes intro-vault-approach {
+  from { transform: translate(-50%, -50%) perspective(1100px) rotateY(-28deg) rotateX(3deg) scale(.94); }
+  to { transform: translate(-50%, -50%) perspective(1100px) rotateY(-22deg) rotateX(3deg) scale(1.04); }
+}
+@keyframes interior-light { to { background: #fff0d1; box-shadow: 0 0 85px #eac48655, inset 0 0 45px #d6b379; } }
+
+.intro-film-grain {
+  opacity: .1;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.5' d='M0 0h200v200H0z'/%3E%3C/svg%3E");
+}
+.intro-letter {
+  font-family: 'Courier New', Courier, monospace;
+  background-color: #C5B8C9;
+  background-image: radial-gradient(ellipse at 8% 12%, #88788E18, transparent 32%), radial-gradient(ellipse at 87% 83%, #88788E14, transparent 28%), linear-gradient(90deg, #88788E1A, transparent 15%, #DDD2DF30 48%, #88788E22 50%, transparent 53%, #88788E1A), linear-gradient(0deg, #88788E30, transparent 14%, transparent 84%, #88788E25);
+  box-shadow: 0 0 0 1px #A99EAA88, 0 25px 90px #000b, 0 0 70px #C5B8C918, inset 0 0 45px #88788E40;
+  clip-path: polygon(0 .3%, 12% 0, 30% .3%, 52% 0, 70% .2%, 88% 0, 100% .4%, 99.6% 30%, 100% 51%, 99.7% 77%, 100% 99.5%, 76% 100%, 56% 99.7%, 35% 100%, 14% 99.7%, .2% 100%, 0 76%, .3% 52%, 0 28%);
+}
+.intro-letter::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .15; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='fibres'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .65' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%2388788E' filter='url(%23fibres)' opacity='.4' d='M0 0h180v180H0z'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%2388788E' filter='url(%23paper)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+}
+.intro-letter::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(0deg, transparent 33%, #88788E22 33.2%, #DDD2DF66 33.5%, transparent 34%, transparent 66%, #88788E22 66.2%, #DDD2DF66 66.5%, transparent 67%);
+}
+.intro-handwritten { font-family: 'Brush Script MT', 'Segoe Script', cursive; font-style: italic; transform: rotate(-5deg); }
+.intro-specimen-stamp { display: inline-block; border: 2px double #594263; padding: 5px 7px; transform: rotate(-12deg); font-size: 12px; letter-spacing: .1em; color: #594263; }
+@media (max-height: 740px) {
+  .intro-letter { padding-top: 16px; padding-bottom: 16px; }
+  .intro-letter .mt-5 { margin-top: 12px; }
+  .intro-letter .space-y-3 > :not(:last-child) { margin-bottom: 8px; }
+}

@@ -1,0 +1,17 @@
+version = 0.1
+[default]
+[default.global.parameters]
+stack_name = "proof-of-attempt"
+region = "ap-south-1"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+resolve_s3 = true
+resolve_image_repos = false
+
+[default.build.parameters]
+use_container = false
+
+[default.deploy.parameters]
+# Parameter overrides — replace with actual secrets before deploy
+# NEVER commit real secrets here. Use environment variables or AWS Secrets Manager.
+parameter_overrides = "IngestSecret=\"REPLACE_BEFORE_DEPLOY\" DemoSecret=\"REPLACE_BEFORE_DEPLOY\" FrontendOrigin=\"*\""
