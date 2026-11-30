@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;450;500;550;600;650;700;750&family=Geist+Mono:wght@400;500;600&display=swap');
+
 @import 'tailwindcss';
 
 @theme {
@@ -6,12 +7,41 @@
   --font-mono: 'Geist Mono', monospace;
 }
 
+/* =========================================
+   BASE STYLES
+========================================= */
+
 @layer base {
-  html { scroll-behavior: smooth; }
-  body { background: #080808; }
-  button, a, summary, select { -webkit-tap-highlight-color: transparent; }
-  button:not(:disabled), select { cursor: pointer; }
-  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: #080808;
+  }
+
+  button,
+  a,
+  summary,
+  select {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role='button'],
+    [role='tab']
+  ):focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
   }
@@ -28,17 +58,134 @@
   }
 }
 
+/* =========================================
+   FLOATING ANIMATION
+========================================= */
+
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-12px);
+  }
 }
+
 @layer utilities {
-  .floating { animation: float 7s ease-in-out infinite; }
+  .floating {
+    animation: float 7s ease-in-out infinite;
+  }
 }
+
+/* =========================================
+   PROFESSIONAL DIGITAL EVIDENCE RECEIPT PDF
+========================================= */
+
 @media print {
-  @page { margin: 12mm; }
-  body { background: white; }
-  main section { padding: 0 !important; background: white !important; }
-  article { box-shadow: none !important; border: 0 !important; padding: 0 !important; }
-  details { break-inside: avoid; }
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #171717 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Hide website navigation and footer */
+
+  body:has(main article) header,
+  body:has(main article) footer {
+    display: none !important;
+  }
+
+  /* Receipt page layout */
+
+  main:has(article) {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  main:has(article) > section {
+    display: block !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  main:has(article) > section > div {
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Receipt document */
+
+  article {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 10mm !important;
+    background: #ffffff !important;
+    color: #171717 !important;
+    border: 1px solid #dddddd !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* Ensure readable text */
+
+  article h1,
+  article h2,
+  article h3,
+  article h4,
+  article p,
+  article dt,
+  article dd,
+  article span,
+  article div {
+    color: #171717 !important;
+  }
+
+  article .font-mono {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Preserve evidence sections */
+
+  article dl,
+  article details,
+  article li,
+  article .border-l-2 {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  details {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Hide interactive elements */
+
+  article button,
+  article a,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  /* Avoid unnecessary shadows */
+
+  article * {
+    text-shadow: none !important;
+  }
 }
