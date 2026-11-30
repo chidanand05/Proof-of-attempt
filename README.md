@@ -1,171 +1,132 @@
 PROOF OF ATTEMPT
 
-Privacy-First, Tamper-Evident Incident Documentation Platform
+When a Portal Fails, Your Proof Doesn’t.
 
-AWS HACKATHON 2026
-
-A privacy-first platform that helps users document and independently verify their reported experiences with Indian government portals through cryptographic fingerprints and a hash-linked evidence ledger.
+A privacy-first, tamper-evident platform for documenting user-reported incidents involving digital public-service portals.
 
 <p align="center">
-
-Live Prototype ·
-GitHub Repository ·
-Watch Demo Video
-
+  <a href="https://staging.d2nq4wieu6xusj.amplifyapp.com/">
+    <strong>🚀 LIVE PROTOTYPE</strong>
+  </a>
+  &nbsp; | &nbsp;
+  <a href="https://drive.google.com/file/d/155Xp7OIN8LU271trvmKVauCl-66XVwH2/view">
+    <strong>🎥 WATCH DEMO</strong>
+  </a>
+  &nbsp; | &nbsp;
+  <a href="https://github.com/chidanand05/Proof-of-attempt">
+    <strong>💻 SOURCE CODE</strong>
+  </a>
 </p>
 
 ⸻
 
 1. Project Overview
 
-PROOF OF ATTEMPT is a privacy-focused incident documentation and verification platform designed to help users create tamper-evident records of their reported interactions with Indian government portals.
+Citizens increasingly depend on online portals for examinations, registrations, applications, payments and other essential services.
 
-Users sometimes encounter problems such as:
+When a portal becomes unavailable or a transaction fails, users may struggle to preserve a structured record of their attempted interaction.
 
-* Government portals becoming unavailable during important application periods.
-* Payment failures or payment deductions without corresponding application updates.
-* Application submission failures.
-* Unexpected portal errors and interrupted workflows.
+PROOF OF ATTEMPT addresses this problem by allowing users to document reported incidents and generate tamper-evident digital receipts.
 
-These incidents can leave users without a reliable record of what they experienced.
+The platform captures an incident report, generates a SHA-256 fingerprint, links the record to a hash chain and provides a verification mechanism.
 
-PROOF OF ATTEMPT addresses this problem by allowing users to document an incident, generate a cryptographic fingerprint, and verify whether the stored record maintains its integrity.
+Our Objective:
 
-The platform does not claim that a user-reported incident is officially acknowledged or independently proven to have occurred. It provides a tamper-evident record of the submitted report and its verification status.
+Preserve evidence of an attempted interaction, even when the portal experience fails.
 
 ⸻
 
 2. Problem Statement
 
-Users interacting with government portals may experience technical failures during important processes, including examinations, admissions, scholarships, and application submissions.
+Users may encounter situations such as:
 
-Common challenges include:
+* Payment deducted but application status not updated.
+* Examination or registration portal unavailable.
+* Application submission interrupted.
+* Portal errors during important deadlines.
+* Uncertainty about whether an attempted action was recorded.
 
-* Lack of reliable documentation of portal-related failures.
-* Difficulty retaining evidence of interrupted transactions.
-* No simple way to check whether a previously submitted incident record has been modified.
-* Limited transparency regarding portal availability observations.
+In these situations, users may have difficulty maintaining a structured record of the incident and the time at which it occurred.
 
-PROOF OF ATTEMPT introduces a structured approach to incident reporting, cryptographic fingerprinting, and record-integrity verification.
-
-⸻
-
-3. Proposed Solution
-
-The platform provides a complete workflow for documenting and verifying user-reported portal incidents.
-
-Core workflow
-
-1. Portal Monitoring: Collect portal availability observations.
-2. Incident Reporting: Allow users to submit details about an incident.
-3. Privacy Protection: Keep sensitive payment amount and transaction-reference information in the user’s browser.
-4. Cryptographic Fingerprinting: Generate a SHA-256 fingerprint for the submitted report.
-5. Tamper-Evident Ledger: Store reports in a hash-linked record structure.
-6. Receipt Generation: Generate a unique receipt containing the report’s identifying and verification information.
-7. Verification: Allow users to check record integrity using the receipt identifier.
+PROOF OF ATTEMPT provides a consistent documentation and integrity-verification workflow for these situations.
 
 ⸻
 
-4. Live Demonstration
+3. Live Demonstration
 
-Explore the deployed application:
+Explore the project through the following resources:
 
-Live Application:
-https://staging.d2nq4wieu6xusj.amplifyapp.com/
+Resource	Link
+Live Application	Launch PROOF OF ATTEMPT
+Demo Video	Watch Project Demonstration
+GitHub Repository	View Source Code
 
-Demo Video:
-Watch PROOF OF ATTEMPT – Live Demonstration
+⸻
 
-The demonstration showcases the platform’s portal intelligence, incident reporting workflow, receipt generation, and verification capabilities.
+4. How It Works
+
+1. Portal Monitoring – Portal availability information is collected through monitoring components.
+2. Incident Reporting – Users submit reports containing portal information, incident category, timestamp and description.
+3. Record Generation – The backend validates the submitted information and creates a structured incident record.
+4. Cryptographic Fingerprinting – A SHA-256 fingerprint is generated from the canonical record.
+5. Hash-Linked Ledger – The record is linked to the preceding ledger record.
+6. Digital Receipt – A receipt is generated with an identifier, incident details, timestamp and fingerprint.
+7. Verification – The verification endpoint checks the record fingerprint and applicable chain linkage.
 
 ⸻
 
 5. Key Features
 
-Portal Intelligence
-
-* Monitors selected Indian government portals.
-* Displays portal availability information.
-* Maintains recent portal observations.
-* Provides visibility into portal operational status.
-
-Incident Reporting
-
-* Supports structured incident categories.
-* Captures user-provided incident descriptions.
-* Associates reports with the selected portal.
-* Generates a unique report receipt.
-
-Privacy-First Design
-
-* Payment amount remains browser-local.
-* Transaction references remain browser-local.
-* Sensitive payment information is not included in the incident-report API payload.
-* Users retain control over the information they provide.
-
-Cryptographic Integrity
-
-* Uses SHA-256 hashing.
-* Maintains hash-linked records.
-* Supports record fingerprint verification.
-* Provides verification outcomes based on available integrity checks.
-
-Digital Receipts
-
-* Generates unique receipt identifiers.
-* Displays report metadata and cryptographic fingerprints.
-* Supports printable receipts.
-
-Record Verification
-
-* Allows verification using a receipt identifier.
-* Checks the stored record fingerprint.
-* Checks previous-record linkage.
-* Reports anchor status separately when applicable.
+* Structured incident reporting.
+* Portal status information.
+* SHA-256 record fingerprinting.
+* Hash-linked record integrity.
+* Digital receipt generation.
+* Receipt verification.
+* Privacy-conscious payment incident handling.
+* Automated portal monitoring architecture.
+* AWS serverless backend.
 
 ⸻
 
 6. AWS Architecture
 
-The project uses AWS serverless services to support its backend, data storage, monitoring, and deployment.
+The platform uses AWS services for backend processing, storage, monitoring and deployment.
 
 AWS Service	Purpose
-AWS Lambda	Executes backend functions for reporting, verification, monitoring, and related operations.
-Amazon API Gateway	Exposes backend functionality through HTTP API endpoints.
-Amazon DynamoDB	Stores incident records, ledger metadata, and monitoring observations.
-Amazon S3	Supports storage and evidence-anchoring functionality.
-Amazon EventBridge	Supports scheduled monitoring events.
-AWS SAM	Defines and deploys serverless infrastructure.
-AWS Amplify	Hosts the frontend application.
+AWS Lambda	Serverless backend functions
+Amazon API Gateway	HTTP API endpoints
+Amazon DynamoDB	Incident and ledger data storage
+Amazon S3	Supports storage and evidence-anchoring functionality
+Amazon EventBridge	Scheduled monitoring events
+AWS SAM	Infrastructure definition and deployment
+AWS Amplify	HTTPS frontend hosting
+
+Deployment Region: Asia Pacific (Mumbai) — ap-south-1
 
 Architecture Flow
 
-                 USER
-                  |
-                  v
-          React + TypeScript
-             Frontend
-                  |
-                  v
-           Amazon API Gateway
-                  |
-                  v
-             AWS Lambda
-                  |
-       +----------+----------+
-       |          |          |
-       v          v          v
-   DynamoDB      S3      EventBridge
-   Ledger      Storage    Scheduling
-       |
-       v
-  Hash-Linked Records
-       |
-       v
-  Verification API
-       |
-       v
-  Digital Receipt
+                    USER
+                      |
+                      v
+          React + TypeScript Frontend
+                      |
+                      v
+              Amazon API Gateway
+                      |
+                      v
+                 AWS Lambda
+                      |
+             +--------+--------+
+             |        |        |
+             v        v        v
+          DynamoDB    S3   EventBridge
+             |
+             v
+       Hash-Linked Records
+             |
+             v
+       Receipt Verification
 
 ⸻
 
@@ -177,53 +138,43 @@ Frontend
 * TypeScript
 * Vite
 * Tailwind CSS
+* Motion
 
 Backend
 
 * Python
 * AWS Lambda
+* AWS SAM
 * Amazon API Gateway
 
-Database and Storage
+Storage and Integrity
 
 * Amazon DynamoDB
 * Amazon S3
+* SHA-256
+* Hash-linked records
 
-Cloud and Deployment
+Deployment
 
 * AWS Amplify
 * AWS SAM
+* Amazon S3
 * Amazon EventBridge
-
-Security and Integrity
-
-* SHA-256 cryptographic hashing
-* Hash-linked ledger structure
-* Record-integrity verification
-
-Development and Testing
-
-* Git
-* GitHub
-* Python testing framework
-* AWS CLI
 
 ⸻
 
 8. Privacy and Security
 
-Privacy is a core design principle of PROOF OF ATTEMPT.
+Privacy is an important design consideration.
 
-The platform follows these principles:
+* Backend validation of submitted incident information.
+* Payment amounts and transaction identifiers are rejected by report validation logic.
+* SHA-256 fingerprints support integrity checking.
+* Hash-linked records help detect modifications.
+* Environment files containing local configuration are excluded from version control.
+* Deployment secrets are supplied through parameters rather than committed credentials.
 
-* Payment amounts are retained locally in the browser.
-* Transaction references are retained locally in the browser.
-* Sensitive payment information is excluded from the incident-report API payload.
-* Submitted incident records receive cryptographic fingerprints.
-* Hash-linked records support tamper-evidence checks.
-* Verification results communicate the status of available integrity checks.
-
-Important: A valid cryptographic fingerprint establishes consistency of the stored record. It does not independently prove that the reported real-world incident occurred.
+The platform is designed to document user-reported incidents, not independently establish the truth of an incident.
 
 ⸻
 
@@ -232,25 +183,35 @@ Important: A valid cryptographic fingerprint establishes consistency of the stor
 Proof-of-attempt/
 │
 ├── frontend/
-│   ├── src/
-│   │   ├── App.tsx
-│   │   ├── api.ts
-│   │   └── index.css
-│   │
 │   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── lib/
+│   │   ├── App.tsx
+│   │   ├── index.css
+│   │   └── main.tsx
 │   ├── package.json
+│   ├── package-lock.json
 │   └── vite.config.ts
 │
 ├── src/
+│   ├── anchor.py
 │   ├── common.py
+│   ├── ingest.py
+│   ├── mock.py
+│   ├── portals.json
+│   ├── probe.py
+│   ├── receipt.py
 │   ├── report.py
-│   └── Lambda backend handlers
+│   ├── status.py
+│   └── verify.py
 │
 ├── tests/
 │   └── test_core.py
 │
 ├── template.yaml
 ├── samconfig.toml
+├── .gitignore
 └── README.md
 
 ⸻
@@ -261,116 +222,147 @@ Prerequisites
 
 * Node.js and npm
 * Python 3
-* AWS CLI
 * AWS SAM CLI
-* An AWS account with the required permissions
+* AWS CLI configured for deployment
 
-Step 1: Clone the Repository
+Frontend Setup
+
+Step 1: Clone the repository
 
 git clone https://github.com/chidanand05/Proof-of-attempt.git
 cd Proof-of-attempt
 
-Step 2: Install Frontend Dependencies
+Step 2: Install frontend dependencies
 
 cd frontend
-npm install
+npm ci
 
-Step 3: Configure the API Endpoint
+Step 3: Configure the API endpoint
 
 Create or update the frontend .env file:
 
 VITE_API_BASE_URL=https://r9uvm53ct4.execute-api.ap-south-1.amazonaws.com/prod
 
-Step 4: Start the Frontend
+Step 4: Run the development server
 
 npm run dev
 
 Open the local development URL displayed in the terminal.
 
-Step 5: Build the Frontend
+Step 5: Create a production build
 
 npm run build
 
-Step 6: Build the AWS SAM Application
+Backend Testing
 
-From the project root:
+From the repository root:
+
+python3 -m pip install pytest
+python3 -m pytest tests/test_core.py -v
+
+AWS Deployment
+
+Review template.yaml and samconfig.toml before deployment.
+
+Replace placeholder secret parameters with secure values. Never commit actual secrets or credentials.
+
+Build and deploy:
 
 sam build
+sam deploy --guided
 
-Step 7: Deploy the Backend
-
-sam deploy
-
-Ensure AWS credentials and deployment configuration are set up before deploying.
+Deployment requires an appropriately configured AWS account and permissions.
 
 ⸻
 
 11. Testing Results
 
-The project includes backend tests covering important application functionality.
+Backend unit tests were executed successfully.
 
-Test Metric	Result
+Metric	Result
 Total Tests	51
 Passed	51
 Failed	0
-Reported Test Runtime	0.09 seconds
+Execution Time	0.09 seconds
 
-An integration test was also performed against the deployed API.
+Test Coverage
 
-The test covered:
+* Genesis record and hash-chain behavior.
+* Multiple receipts and cross-date chains.
+* Tamper detection.
+* Previous-hash validation.
+* Merkle root recomputation.
+* Concurrent submission behavior.
+* Demo input validation.
+* Payment data privacy validation.
+* Receipt ID generation.
+* XSS escaping.
 
-* Incident-report submission.
-* Receipt generation.
-* SHA-256 fingerprint generation.
-* Record verification.
-* Previous-record linkage verification.
+These results represent backend unit tests, not independent security certification or complete production integration testing.
 
-The tested record returned a valid chain-integrity result.
-
-Anchor status: The verification response indicated that the daily Merkle anchor was pending generation at the time of the test. Therefore, the record’s chain integrity was verified, but its Merkle anchor was not yet verified.
-
-These results represent project testing and are not a claim of independent security certification or production-scale validation.
-
-⸻
-
-12. Important Limitations
-
-PROOF OF ATTEMPT is an incident documentation and record-integrity platform.
-
-It does not:
-
-* Guarantee that a government portal will remain available.
-* Guarantee that a reported payment or application failure occurred.
-* Provide official acknowledgement from government departments.
-* Replace official grievance-redressal systems.
-* Independently verify the truth of user-submitted descriptions.
-* Claim that a pending Merkle anchor has already been verified.
-
-A cryptographically valid record demonstrates the integrity of the stored information and its available chain relationships, not the factual accuracy of the original report.
+An integration test also verified report submission, receipt generation, SHA-256 fingerprint generation and previous-record linkage. The tested record returned a valid chain-integrity result while its daily Merkle anchor was pending generation.
 
 ⸻
 
-13. Project Information
+12. Demo Video
 
-Project Name: PROOF OF ATTEMPT
-Event: AWS HACKATHON 2026
-Category: Cloud Computing | Serverless Architecture | Privacy | Data Integrity
+The project demonstration showcases:
 
-Live Prototype:
-https://staging.d2nq4wieu6xusj.amplifyapp.com/
+1. Introduction and problem statement.
+2. Live application overview.
+3. Incident report submission.
+4. Digital receipt generation.
+5. SHA-256 fingerprint.
+6. Receipt verification.
+7. AWS architecture and implementation.
 
-GitHub Repository:
-https://github.com/chidanand05/Proof-of-attempt
+Watch the complete demonstration:
 
-Demo Video:
-https://drive.google.com/file/d/1JYWr1ger9_NEq8usMqmFJl1FNCFwDoge/view
+<p align="center">
+  <a href="https://drive.google.com/file/d/155Xp7OIN8LU271trvmKVauCl-66XVwH2/view">
+    <strong>▶ WATCH PROOF OF ATTEMPT DEMO</strong>
+  </a>
+</p>
+
+⸻
+
+13. Important Limitations
+
+PROOF OF ATTEMPT records and verifies the integrity of submitted information.
+
+A successful verification means that the stored record matches its cryptographic fingerprint and applicable chain checks.
+
+It does not independently prove:
+
+* That the reported incident actually occurred.
+* That a government portal officially received the report.
+* That a payment was successfully processed or refunded.
+* That a government department acknowledged the incident.
+
+Portal availability information is not equivalent to official portal confirmation.
+
+⸻
+
+14. Project Information
+
+Detail	Information
+Project	PROOF OF ATTEMPT
+Event	AWS HACKATHON 2026
+Category	Digital Public Infrastructure / Civic Technology
+Cloud Platform	Amazon Web Services
+Deployment Region	ap-south-1
+Frontend Hosting	AWS Amplify
+Repository	chidanand05/Proof-of-attempt
+
+Project Links
+
+* Live Prototype: https://staging.d2nq4wieu6xusj.amplifyapp.com/
+* Demo Video: https://drive.google.com/file/d/155Xp7OIN8LU271trvmKVauCl-66XVwH2/view
+* GitHub: https://github.com/chidanand05/Proof-of-attempt
 
 ⸻
 
 <p align="center">
-
-PROOF OF ATTEMPT
-
-Document the attempt. Preserve the evidence. Verify the integrity.
-
+  <strong>PROOF OF ATTEMPT</strong><br>
+  <em>When a Portal Fails, Your Proof Doesn’t.</em>
 </p>
